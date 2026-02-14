@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Duel — Tournoi de Vidéos YouTube</title>
+  <meta name="description" content="Crée des tournois de vidéos YouTube en bracket, choix multiple ou classement !" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@600;700;800;900&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+
+<body>
+  <div id="app">
+    <div id="auth-section" class="auth-section"></div>
+
+    <!-- HOME -->
+    <section id="screen-home" class="screen active">
+      <div class="home-container">
+        <div class="logo-glow"></div>
+        <h1 class="hero-title"><span class="title-yt">YT</span><span class="title-duel">DUEL</span></h1>
+        <p class="hero-subtitle">Crée des duels, classements et défis de vidéos YouTube !</p>
+        <div class="mode-selector">
+          <div class="mode-card" data-mode="tournament">
+            <div class="mode-icon">⚔️</div>
+            <h3 class="mode-name">Tournoi</h3>
+            <p class="mode-desc">Duel 1v1 en bracket</p>
+          </div>
+          <div class="mode-card" data-mode="multichoice">
+            <div class="mode-icon">🎯</div>
+            <h3 class="mode-name">Choix Multiple</h3>
+            <p class="mode-desc">Choisis 1 parmi 4 ou 6</p>
+          </div>
+          <div class="mode-card" data-mode="ranking">
+            <div class="mode-icon">📊</div>
+            <h3 class="mode-name">Classement</h3>
+            <p class="mode-desc">Classe des vidéos de 1 à 5</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CREATE -->
+    <section id="screen-create" class="screen">
+      <div class="create-container">
+        <button class="btn-back" id="btn-back-home">← Retour</button>
+        <h2 class="section-title" id="create-title">Crée ton tournoi</h2>
+
+        <!-- Search bar -->
+        <div class="search-section">
+          <div class="input-group">
+            <div class="input-wrapper">
+              <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2">
+                <circle cx="11" cy="11" r="8" />
+                <line x1="21" y1="21" x2="16.65" y2="16.65" />
+              </svg>
+              <input type="text" id="input-search" placeholder="Rechercher une vidéo YouTube..." autocomplete="off" />
+            </div>
+            <button id="btn-search" class="btn btn-accent">🔍 Rechercher</button>
+          </div>
+          <div id="search-results" class="search-results"></div>
+        </div>
+
+        <!-- URL input -->
+        <div class="input-group">
+          <div class="input-wrapper">
+            <svg class="input-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+            </svg>
+            <input type="text" id="input-url" placeholder="...ou colle une URL YouTube ici" autocomplete="off" />
+          </div>
+          <button id="btn-add" class="btn btn-accent">+ Ajouter</button>
+        </div>
+
+        <!-- Playlist import (YouTube + Spotify) -->
+        <div class="spotify-section">
+          <div class="input-group">
+            <div class="input-wrapper">
+              <span class="input-icon">📋</span>
+              <input type="text" id="input-spotify" placeholder="Colle un lien de playlist YouTube ou Spotify..."
+                autocomplete="off" />
+            </div>
+            <button id="btn-spotify-import" class="btn btn-accent">📥 Importer playlist</button>
+          </div>
+          <div id="spotify-progress" class="spotify-progress" style="display:none;">
+            <div class="spotify-progress-text" id="spotify-progress-text">Import en cours...</div>
+            <div class="progress-bar-container" style="max-width:100%;">
+              <div class="progress-bar" id="spotify-progress-bar" style="width:0%"></div>
+            </div>
+            <div class="spotify-track-status" id="spotify-track-status"></div>
+          </div>
+        </div>
+
+        <div class="video-counter">
+          <span id="video-count">0</span> vidéo(s)
+          <span class="bracket-info" id="bracket-info"></span>
+        </div>
+
+        <!-- Channel filter -->
+        <div id="channel-filter" class="channel-filter"></div>
+
+        <div id="video-list" class="video-list"></div>
+
+        <!-- Preset save/load -->
+        <div class="preset-section">
+          <button id="btn-save-preset" class="btn btn-accent btn-sm" style="display:none;">💾 Sauvegarder cette
+            liste</button>
+          <button id="btn-load-preset" class="btn btn-accent btn-sm" style="display:none;">📂 Charger une liste</button>
+        </div>
+        <div id="preset-list" class="preset-list" style="display:none;"></div>
+
+        <div class="launch-section">
+          <div class="bracket-size-selector" id="bracket-size-section">
+            <label>Taille du bracket :</label>
+            <div class="size-options" id="size-options">
+              <button class="size-btn" data-size="4">4</button>
+              <button class="size-btn active" data-size="8">8</button>
+              <button class="size-btn" data-size="16">16</button>
+              <button class="size-btn" data-size="32">32</button>
+            </div>
+          </div>
+          <div class="bracket-size-selector" id="multichoice-size-section" style="display:none;">
+            <label>Vidéos par groupe :</label>
+            <div class="size-options" id="mc-size-options">
+              <button class="size-btn mc-size-btn active" data-size="4">4</button>
+              <button class="size-btn mc-size-btn" data-size="6">6</button>
+            </div>
+          </div>
+          <button id="btn-launch" class="btn btn-primary btn-glow btn-launch" disabled>⚡ Lancer !</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- DUEL (Tournament) -->
+    <section id="screen-duel" class="screen">
+      <div class="duel-container">
+        <div class="duel-header">
+          <div class="round-info">
+            <span class="round-label" id="round-label"></span>
+            <span class="match-counter" id="match-counter"></span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="progress-bar"></div>
+          </div>
+        </div>
+        <div class="vs-text">VS</div>
+        <div class="duel-arena">
+          <div class="duel-side">
+            <div class="duel-card" id="duel-left">
+              <div class="video-embed" id="embed-left"></div>
+              <div class="duel-card-title" id="title-left"></div>
+            </div>
+            <button class="btn btn-choose" id="btn-choose-left">👍 Choisir</button>
+          </div>
+          <div class="duel-side">
+            <div class="duel-card" id="duel-right">
+              <div class="video-embed" id="embed-right"></div>
+              <div class="duel-card-title" id="title-right"></div>
+            </div>
+            <button class="btn btn-choose" id="btn-choose-right">👍 Choisir</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MULTI-CHOICE -->
+    <section id="screen-multichoice" class="screen">
+      <div class="mc-container">
+        <div class="duel-header">
+          <div class="round-info">
+            <span class="round-label" id="mc-round-label"></span>
+            <span class="match-counter" id="mc-match-counter"></span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" id="mc-progress-bar"></div>
+          </div>
+        </div>
+        <p class="mc-instruction">Choisis ta vidéo préférée :</p>
+        <div class="mc-grid" id="mc-grid"></div>
+      </div>
+    </section>
+
+    <!-- RANKING -->
+    <section id="screen-ranking" class="screen">
+      <div class="ranking-game-container">
+        <div class="duel-header">
+          <div class="round-info">
+            <span class="round-label" id="rank-label"></span>
+            <span class="match-counter" id="rank-counter"></span>
+          </div>
+        </div>
+        <p class="mc-instruction" id="rank-instruction"></p>
+        <div class="rank-choices" id="rank-choices"></div>
+        <div class="rank-slots" id="rank-slots"></div>
+      </div>
+    </section>
+
+    <!-- RESULTS -->
+    <section id="screen-results" class="screen">
+      <div class="results-container">
+        <div id="confetti-container" class="confetti-container"></div>
+        <h2 class="section-title results-title">🏆 Résultats</h2>
+        <div id="winner-video-embed" class="winner-video-embed"></div>
+        <div class="podium" id="podium"></div>
+        <div class="ranking-section">
+          <h3 class="ranking-title">Classement complet</h3>
+          <div id="ranking-list" class="ranking-list"></div>
+        </div>
+        <div class="results-actions">
+          <button id="btn-save-tournament" class="btn btn-primary btn-glow" style="display:none;">📌
+            Sauvegarder</button>
+          <button id="btn-replay" class="btn btn-accent">🔄 Rejouer</button>
+          <button id="btn-new-ranking" class="btn btn-accent" style="display:none;">📊 Nouveau classement</button>
+          <button id="btn-new-tournament" class="btn btn-accent">+ Nouveau</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY SAVES -->
+    <section id="screen-my-tournaments" class="screen">
+      <div class="create-container">
+        <button class="btn-back" id="btn-back-home-2">← Retour</button>
+        <h2 class="section-title">📂 Mes sauvegardes</h2>
+        <div id="tournaments-list" class="tournaments-list"></div>
+      </div>
+    </section>
+  </div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
